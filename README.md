@@ -149,3 +149,7 @@ secret; without it the release appears at the next scheduled build.
 
 Edit only `ui/public/i18n/en/translation.json`. Other languages are translated with
 [Weblate](https://hosted.weblate.org/projects/ns8/).
+
+## Author
+
+[Dan Brown](https://community.nethserver.org/u/dan)
