@@ -85,6 +85,7 @@
         "add_zone": "Add zone",
         "zone": "Zone",
         "serial": "Serial",
+        "search": "Search zones",
         "dnssec": "DNSSEC",
         "transfer": "Transfer",
         "signed": "Signed",
@@ -161,6 +162,7 @@
         "name": "Name",
         "name_helper": "Relative to the zone; @ for the zone itself",
         "type": "Type",
+        "search": "Search records",
         "ttl": "TTL",
         "data": "Value"
     },

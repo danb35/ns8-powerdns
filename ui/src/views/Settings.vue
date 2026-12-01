@@ -31,7 +31,7 @@
     </cv-row>
     <cv-row>
       <cv-column>
-        <cv-tile light>
+        <NsTile light>
           <cv-skeleton-text
             v-if="loading.load"
             :paragraph="true"
@@ -39,10 +39,7 @@
           />
           <cv-form v-else @submit.prevent="save">
             <div class="bx--label">{{ $t("settings.role") }}</div>
-            <cv-radio-group
-              :vertical="true"
-              class="mg-bottom-md"
-            >
+            <cv-radio-group :vertical="true" class="mg-bottom-md">
               <cv-radio-button
                 v-model="form.role"
                 name="role"
@@ -118,7 +115,7 @@
                   $t("settings.listen_addresses_helper", { vpn: vpnAddress })
                 }}
               </div>
-              <cv-checkbox
+              <NsCheckbox
                 v-for="a in nodeAddresses"
                 :key="a.address"
                 v-model="form.listen_addresses"
@@ -163,7 +160,7 @@
               {{ $t("settings.save") }}
             </NsButton>
           </cv-form>
-        </cv-tile>
+        </NsTile>
       </cv-column>
     </cv-row>
   </cv-grid>

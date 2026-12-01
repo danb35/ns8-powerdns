@@ -43,7 +43,7 @@
     </cv-row>
     <cv-row>
       <cv-column>
-        <cv-tile light>
+        <NsTile light>
           <cv-skeleton-text
             v-if="loading.load"
             :paragraph="true"
@@ -53,9 +53,34 @@
             v-else-if="!zones.length"
             :title="$t('zones.no_zones')"
           />
-          <cv-data-table v-else :columns="columns" ref="zones">
+          <NsDataTable
+            v-else
+            :allRows="zones"
+            :columns="columns"
+            :rawColumns="[
+              'zone',
+              'serial',
+              'dnssec',
+              isPrimary ? '' : 'transferred',
+            ]"
+            :pageSizes="[10, 25, 50]"
+            isSearchable
+            :searchPlaceholder="$t('zones.search')"
+            :searchClearLabel="core.$t('common.clear_search')"
+            :noSearchResultsLabel="core.$t('common.no_search_results')"
+            :noSearchResultsDescription="
+              core.$t('common.no_search_results_description')
+            "
+            :itemsPerPageLabel="core.$t('pagination.items_per_page')"
+            :rangeOfTotalItemsLabel="core.$t('pagination.range_of_total_items')"
+            :ofTotalPagesLabel="core.$t('pagination.of_total_pages')"
+            :backwardText="core.$t('pagination.previous_page')"
+            :forwardText="core.$t('pagination.next_page')"
+            :pageNumberLabel="core.$t('pagination.page_number')"
+            @updatePage="zonePage = $event"
+          >
             <template slot="data">
-              <cv-data-table-row v-for="z in zones" :key="z.zone">
+              <cv-data-table-row v-for="z in zonePage" :key="z.zone">
                 <cv-data-table-cell>
                   <cv-link @click.prevent="openRecords(z.zone)" href="#">
                     {{ z.zone }}
@@ -63,7 +88,7 @@
                 </cv-data-table-cell>
                 <cv-data-table-cell>{{ z.serial }}</cv-data-table-cell>
                 <cv-data-table-cell>
-                  <cv-tag
+                  <NsTag
                     :kind="z.dnssec ? 'green' : 'gray'"
                     :label="
                       z.dnssec ? $t('zones.signed') : $t('zones.unsigned')
@@ -98,8 +123,8 @@
                 </cv-data-table-cell>
               </cv-data-table-row>
             </template>
-          </cv-data-table>
-        </cv-tile>
+          </NsDataTable>
+        </NsTile>
       </cv-column>
     </cv-row>
 
@@ -290,7 +315,7 @@
             </NsButton>
             <div v-if="check" class="check-results">
               <div v-for="(line, i) in checkLines" :key="i" class="check-line">
-                <cv-tag
+                <NsTag
                   :kind="
                     line.ok === true
                       ? 'green'
@@ -363,6 +388,7 @@ export default {
       isPrimary: false,
       standby: false,
       zones: [],
+      zonePage: [],
       isAddShown: false,
       add: { zone: "", dnssec: false, denial: "nsec3" },
       details: null,
@@ -375,10 +401,12 @@ export default {
   computed: {
     columns() {
       return [
-        this.$t("zones.zone"),
-        this.$t("zones.serial"),
-        this.$t("zones.dnssec"),
-        this.isPrimary ? "" : this.$t("zones.transfer"),
+        { label: this.$t("zones.zone"), sortable: true },
+        { label: this.$t("zones.serial"), sortable: true },
+        { label: this.$t("zones.dnssec"), sortable: true },
+        this.isPrimary
+          ? ""
+          : { label: this.$t("zones.transfer"), sortable: true },
       ];
     },
     nameServers() {
