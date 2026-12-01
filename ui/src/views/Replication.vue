@@ -21,7 +21,7 @@
     </cv-row>
     <cv-row>
       <cv-column>
-        <cv-tile light>
+        <NsTile light>
           <cv-skeleton-text
             v-if="loading.load"
             :paragraph="true"
@@ -43,14 +43,27 @@
               {{ $t("replication.no_secondaries_description") }}
             </template>
           </NsEmptyState>
-          <cv-data-table v-else :columns="columns">
+          <NsDataTable
+            v-else
+            :allRows="secondaries"
+            :columns="columns"
+            :rawColumns="['module_id', 'address', 'ns_name', '', '']"
+            :pageSizes="[10, 25, 50]"
+            :itemsPerPageLabel="core.$t('pagination.items_per_page')"
+            :rangeOfTotalItemsLabel="core.$t('pagination.range_of_total_items')"
+            :ofTotalPagesLabel="core.$t('pagination.of_total_pages')"
+            :backwardText="core.$t('pagination.previous_page')"
+            :forwardText="core.$t('pagination.next_page')"
+            :pageNumberLabel="core.$t('pagination.page_number')"
+            @updatePage="secondaryPage = $event"
+          >
             <template slot="data">
-              <cv-data-table-row v-for="s in secondaries" :key="s.module_id">
+              <cv-data-table-row v-for="s in secondaryPage" :key="s.module_id">
                 <cv-data-table-cell>{{ s.module_id }}</cv-data-table-cell>
                 <cv-data-table-cell>{{ s.address }}</cv-data-table-cell>
                 <cv-data-table-cell>{{ s.ns_name }}</cv-data-table-cell>
                 <cv-data-table-cell>
-                  <cv-tag :kind="stateKind(s)" :label="stateLabel(s)" />
+                  <NsTag :kind="stateKind(s)" :label="stateLabel(s)" />
                 </cv-data-table-cell>
                 <cv-data-table-cell>
                   <NsButton
@@ -65,8 +78,8 @@
                 </cv-data-table-cell>
               </cv-data-table-row>
             </template>
-          </cv-data-table>
-        </cv-tile>
+          </NsDataTable>
+        </NsTile>
       </cv-column>
     </cv-row>
     <!-- external secondaries (DESIGN 6.6) -->
@@ -87,15 +100,28 @@
         >
           {{ $t("external.add") }}
         </NsButton>
-        <cv-tile light>
+        <NsTile light>
           <NsEmptyState v-if="!external.length" :title="$t('external.none')">
             <template #description>
               {{ $t("external.none_description") }}
             </template>
           </NsEmptyState>
-          <cv-data-table v-else :columns="externalColumns">
+          <NsDataTable
+            v-else
+            :allRows="external"
+            :columns="externalColumns"
+            :rawColumns="['name', '', '', '', '', '', '']"
+            :pageSizes="[10, 25, 50]"
+            :itemsPerPageLabel="core.$t('pagination.items_per_page')"
+            :rangeOfTotalItemsLabel="core.$t('pagination.range_of_total_items')"
+            :ofTotalPagesLabel="core.$t('pagination.of_total_pages')"
+            :backwardText="core.$t('pagination.previous_page')"
+            :forwardText="core.$t('pagination.next_page')"
+            :pageNumberLabel="core.$t('pagination.page_number')"
+            @updatePage="externalPage = $event"
+          >
             <template slot="data">
-              <cv-data-table-row v-for="x in external" :key="x.id">
+              <cv-data-table-row v-for="x in externalPage" :key="x.id">
                 <cv-data-table-cell>{{ x.name }}</cv-data-table-cell>
                 <cv-data-table-cell>{{
                   x.notify.join(", ")
@@ -109,7 +135,7 @@
                   }}</template>
                 </cv-data-table-cell>
                 <cv-data-table-cell>
-                  <cv-tag
+                  <NsTag
                     :kind="x.auth === 'ip' ? 'magenta' : 'cool-gray'"
                     :label="
                       x.auth === 'ip'
@@ -124,7 +150,7 @@
                     : x.zones_total
                 }}</cv-data-table-cell>
                 <cv-data-table-cell>
-                  <cv-tag
+                  <NsTag
                     :kind="externalStateKind(x)"
                     :label="externalStateLabel(x)"
                   />
@@ -151,8 +177,8 @@
                 </cv-data-table-cell>
               </cv-data-table-row>
             </template>
-          </cv-data-table>
-        </cv-tile>
+          </NsDataTable>
+        </NsTile>
       </cv-column>
     </cv-row>
 
@@ -217,7 +243,7 @@
           </cv-radio-group>
           <div v-if="form.zonesMode === 'selected'" class="mg-bottom-md">
             <p v-if="!zones.length">{{ $t("external.no_zones") }}</p>
-            <cv-checkbox
+            <NsCheckbox
               v-for="z in zones"
               :key="z"
               v-model="form.zones"
@@ -453,7 +479,9 @@ export default {
       isPrimary: false,
       standby: false,
       secondaries: [],
+      secondaryPage: [],
       external: [],
+      externalPage: [],
       zones: [],
       toRemove: null,
       toRemoveExternal: null,
@@ -484,16 +512,16 @@ export default {
   computed: {
     columns() {
       return [
-        this.$t("replication.module"),
-        this.$t("replication.address"),
-        this.$t("replication.ns_name"),
+        { label: this.$t("replication.module"), sortable: true },
+        { label: this.$t("replication.address"), sortable: true },
+        { label: this.$t("replication.ns_name"), sortable: true },
         this.$t("replication.state"),
         "",
       ];
     },
     externalColumns() {
       return [
-        this.$t("external.name"),
+        { label: this.$t("external.name"), sortable: true },
         this.$t("external.notify_short"),
         this.$t("replication.ns_name"),
         this.$t("external.auth_short"),

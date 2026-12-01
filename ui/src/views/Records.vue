@@ -61,16 +61,36 @@
     </cv-row>
     <cv-row v-if="zone">
       <cv-column>
-        <cv-tile light>
+        <NsTile light>
           <cv-skeleton-text
             v-if="loading.load"
             :paragraph="true"
             :line-count="4"
           />
-          <cv-data-table v-else :columns="columns">
+          <NsDataTable
+            v-else
+            :allRows="records"
+            :columns="columns"
+            :rawColumns="['name', 'type', 'ttl', 'data', '']"
+            :pageSizes="[10, 25, 50, 100]"
+            isSearchable
+            :searchPlaceholder="$t('records.search')"
+            :searchClearLabel="core.$t('common.clear_search')"
+            :noSearchResultsLabel="core.$t('common.no_search_results')"
+            :noSearchResultsDescription="
+              core.$t('common.no_search_results_description')
+            "
+            :itemsPerPageLabel="core.$t('pagination.items_per_page')"
+            :rangeOfTotalItemsLabel="core.$t('pagination.range_of_total_items')"
+            :ofTotalPagesLabel="core.$t('pagination.of_total_pages')"
+            :backwardText="core.$t('pagination.previous_page')"
+            :forwardText="core.$t('pagination.next_page')"
+            :pageNumberLabel="core.$t('pagination.page_number')"
+            @updatePage="recordPage = $event"
+          >
             <template slot="data">
               <cv-data-table-row
-                v-for="(r, i) in records"
+                v-for="(r, i) in recordPage"
                 :key="`${r.name}-${r.type}-${i}`"
               >
                 <cv-data-table-cell>{{ r.name }}</cv-data-table-cell>
@@ -101,8 +121,8 @@
                 </cv-data-table-cell>
               </cv-data-table-row>
             </template>
-          </cv-data-table>
-        </cv-tile>
+          </NsDataTable>
+        </NsTile>
       </cv-column>
     </cv-row>
     <NsModal
@@ -176,6 +196,7 @@ export default {
       zones: [],
       zone: "",
       records: [],
+      recordPage: [],
       editable: false,
       managed: false,
       dnshelperModule: "",
@@ -202,10 +223,10 @@ export default {
   computed: {
     columns() {
       return [
-        this.$t("records.name"),
-        this.$t("records.type"),
-        this.$t("records.ttl"),
-        this.$t("records.data"),
+        { label: this.$t("records.name"), sortable: true },
+        { label: this.$t("records.type"), sortable: true },
+        { label: this.$t("records.ttl"), sortable: true },
+        { label: this.$t("records.data"), sortable: true },
         "",
       ];
     },

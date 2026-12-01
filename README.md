@@ -120,6 +120,63 @@ A clone or restore of a primary starts in **standby** while another primary exis
 zones but takes no changes. It takes over within a minute of the other primary being removed, which is
 also how a move works. Secondaries and dnshelper then follow it by themselves.
 
+## Internals
+
+For support and maintenance. [DESIGN.md](DESIGN.md) gives the reasons behind each of these.
+
+### Services
+
+- `powerdns.service` runs the `pdns-auth-50` container with host networking. The container is
+  rootless (it runs as the module's own Unix user), and it can bind port 53 because NS8 sets
+  `ip_unprivileged_port_start=23`. Before each start, `render-config` writes `pdns.conf` and
+  `init-db` creates or upgrades the database.
+- `powerdns-reconcile.timer` runs `bin/reconcile` every minute. On a secondary it gives each new
+  catalog zone its transfer key. On a primary it takes over from standby once no other primary
+  is left.
+
+The PowerDNS HTTP API listens at the TCP port NS8 assigns (`TCP_PORT`) and needs the API key. On a
+primary it listens on the cluster VPN address and accepts the cluster network, so dnshelper can use
+it. On a secondary it listens on 127.0.0.1 only.
+
+### Files in `state/`
+
+| Path | Contents | Backed up |
+|---|---|---|
+| `environment` | Settings (below) | yes, by the core |
+| `passwords.env` | The API key and, on a secondary, its TSIG key; mode 0600 | yes |
+| `pdns/pdns.sqlite3` | The live database: zones, records, DNSSEC keys, TSIG keys | no; as `pdns.sqlite3.backup` |
+| `pdns.sqlite3.backup` | A consistent copy, written by `module-dump-state` before each backup; empty on a secondary | yes |
+| `peers.json` | On a primary, the registered and external secondaries | yes |
+| `pdns.conf` | Rendered at each start | no |
+| `standby` | Present while a primary copy waits for the other primary to go | no |
+| `copy-pending` | Present after a clone or restore until it has checked for the original | no |
+| `soa-edit-applied` | Marks that the SOA-EDIT fix has run, so a restore checks again | no |
+
+There are no Podman volumes. Everything is under `state/`.
+
+### Environment variables
+
+Set with `configure-module` and kept in `state/environment`. None of them is secret.
+
+| Variable | Meaning |
+|---|---|
+| `POWERDNS_ROLE` | `primary` or `secondary`; fixed after the first configuration |
+| `NS_NAME` | The public host name this instance answers as |
+| `ADVERTISE` | `true` to list this instance in the apex NS of every zone |
+| `LISTEN_ADDRESSES` | Comma-separated node addresses to serve DNS on; the VPN address is added at each start, and addresses the node no longer has are skipped |
+| `HOSTMASTER` | The SOA contact (primary) |
+| `SOA_REFRESH`, `SOA_RETRY`, `SOA_EXPIRE`, `SOA_MINIMUM` | Module-wide SOA timers, in seconds |
+| `PRIMARY_MODULE_UUID`, `PRIMARY_ADDRESS` | The primary a secondary follows, and its VPN address |
+| `CATALOG_NAME` | The catalog zone that carries the zone list to secondaries |
+
+### Maintenance
+
+- Logs: the System logs card on the Status page, or `journalctl _UID=$(id -u powerdns1)` on the
+  node.
+- To query the server directly: `runagent -m powerdns1 podman exec powerdns pdnsutil list-all-zones`.
+- Change records through the UI, the actions or dnshelper, not with `pdnsutil` on a secondary: a
+  secondary's zones are overwritten by the next transfer.
+
 ## Uninstall
 
     remove-module --no-preserve powerdns1

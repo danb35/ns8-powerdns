@@ -95,18 +95,32 @@
         <h4 class="mg-bottom-md">
           {{ $t("dns_status.role_" + dns.role) }}
         </h4>
-        <cv-tile light class="mg-bottom-md">
+        <NsTile light class="mg-bottom-md">
           <div v-if="!dns.zones.length">{{ $t("zones.no_zones") }}</div>
-          <cv-data-table v-else :columns="dnsColumns">
+          <NsDataTable
+            v-else
+            :allRows="dnsRows"
+            :columns="dnsColumns"
+            :rawColumns="['zone', 'serial', 'lag']"
+            :sortable="true"
+            :pageSizes="[10, 25, 50]"
+            :itemsPerPageLabel="core.$t('pagination.items_per_page')"
+            :rangeOfTotalItemsLabel="core.$t('pagination.range_of_total_items')"
+            :ofTotalPagesLabel="core.$t('pagination.of_total_pages')"
+            :backwardText="core.$t('pagination.previous_page')"
+            :forwardText="core.$t('pagination.next_page')"
+            :pageNumberLabel="core.$t('pagination.page_number')"
+            @updatePage="dnsPage = $event"
+          >
             <template slot="data">
-              <cv-data-table-row v-for="z in dns.zones" :key="z.zone">
+              <cv-data-table-row v-for="z in dnsPage" :key="z.zone">
                 <cv-data-table-cell>{{ z.zone }}</cv-data-table-cell>
                 <cv-data-table-cell>{{ z.serial }}</cv-data-table-cell>
-                <cv-data-table-cell>{{ zoneLag(z) }}</cv-data-table-cell>
+                <cv-data-table-cell>{{ z.lag }}</cv-data-table-cell>
               </cv-data-table-row>
             </template>
-          </cv-data-table>
-        </cv-tile>
+          </NsDataTable>
+        </NsTile>
       </cv-column>
     </cv-row>
     <cv-row>
@@ -183,9 +197,9 @@
     </cv-row>
     <cv-row v-if="!loading.getStatus">
       <cv-column v-if="!status.services.length">
-        <cv-tile light>
+        <NsTile light>
           <NsEmptyState :title="$t('status.no_services')"> </NsEmptyState>
-        </cv-tile>
+        </NsTile>
       </cv-column>
       <cv-column
         v-else
@@ -207,12 +221,12 @@
     </cv-row>
     <cv-row v-else>
       <cv-column :md="4" :max="4">
-        <cv-tile light>
+        <NsTile light>
           <cv-skeleton-text
             :paragraph="true"
             :line-count="4"
           ></cv-skeleton-text>
-        </cv-tile>
+        </NsTile>
       </cv-column>
     </cv-row>
     <!-- images -->
@@ -223,7 +237,7 @@
     </cv-row>
     <cv-row>
       <cv-column>
-        <cv-tile light>
+        <NsTile light>
           <div v-if="!loading.getStatus">
             <NsEmptyState
               v-if="!status.images.length"
@@ -265,7 +279,7 @@
             :paragraph="true"
             :line-count="5"
           ></cv-skeleton-text>
-        </cv-tile>
+        </NsTile>
       </cv-column>
     </cv-row>
     <!-- volumes -->
@@ -276,7 +290,7 @@
     </cv-row>
     <cv-row>
       <cv-column>
-        <cv-tile light>
+        <NsTile light>
           <div v-if="!loading.getStatus">
             <NsEmptyState
               v-if="!status.volumes.length"
@@ -318,7 +332,7 @@
             :paragraph="true"
             :line-count="5"
           ></cv-skeleton-text>
-        </cv-tile>
+        </NsTile>
       </cv-column>
     </cv-row>
   </cv-grid>
@@ -350,6 +364,7 @@ export default {
   data() {
     return {
       dns: {},
+      dnsPage: [],
       q: {
         page: "status",
       },
@@ -377,6 +392,12 @@ export default {
     };
   },
   computed: {
+    dnsRows() {
+      return (this.dns.zones || []).map((z) => ({
+        ...z,
+        lag: this.zoneLag(z),
+      }));
+    },
     dnsColumns() {
       return [
         this.$t("zones.zone"),
