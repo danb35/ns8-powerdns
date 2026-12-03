@@ -23,6 +23,8 @@ from .pdnsapi import Pdns
 
 API_SERVICE = 'powerdns-api'
 UNIT = 'powerdns.service'
+MINUTE_TIMER = 'powerdns-reconcile.timer'
+HOURLY_TIMER = 'powerdns-reconcile-hourly.timer'
 CATALOG_WAIT_SECONDS = 15
 
 # Interfaces that never carry a public service.
@@ -318,6 +320,16 @@ def ensure_soa_edit(values):
         pass
 
 
+def slow_down():
+    """From every minute to every hour, on a primary with nothing left to wait for (DESIGN 6.2).
+
+    The minute timer stays enabled and powerdns.service starts it again, so a boot,
+    a restart, an update and a clone all begin with it.
+    """
+    if subprocess.run(['systemctl', '--user', 'start', HOURLY_TIMER]).returncode == 0:
+        subprocess.run(['systemctl', '--user', 'stop', MINUTE_TIMER])
+
+
 def reconcile(values=None):
     values = values if values is not None else config.env()
     role = values.get('POWERDNS_ROLE')
@@ -339,6 +351,7 @@ def reconcile(values=None):
             register_service(rdb)
             if other_primaries(rdb):
                 log('another primary is registered: %s' % ', '.join(p['module_id'] for p in other_primaries(rdb)), agent.SD_WARNING)
+            slow_down()
         return
     found = primaries(rdb)
     if len(found) != 1:

@@ -131,12 +131,14 @@ For support and maintenance. [DESIGN.md](DESIGN.md) gives the reasons behind eac
   `ip_unprivileged_port_start=23`. Before each start, `render-config` writes `pdns.conf` and
   `init-db` creates or upgrades the database.
 - `powerdns-reconcile.timer` runs `bin/reconcile` every minute. On a secondary it gives each new
-  catalog zone its transfer key. On a primary it takes over from standby once no other primary
-  is left.
+  catalog zone its transfer key. On a primary copy in standby it takes over once no other primary
+  is left. A primary with nothing to wait for stops this timer and uses
+  `powerdns-reconcile-hourly.timer` instead, until `powerdns.service` next starts.
 
 The PowerDNS HTTP API listens at the TCP port NS8 assigns (`TCP_PORT`) and needs the API key. On a
-primary it listens on the cluster VPN address and accepts the cluster network, so dnshelper can use
-it. On a secondary it listens on 127.0.0.1 only.
+primary it listens on the cluster VPN address and accepts the cluster network, because dnshelper calls
+it directly and may run on another node. `get-provider-config` gives the key to dnshelper instances
+only. On a secondary it listens on 127.0.0.1 only.
 
 ### Files in `state/`
 

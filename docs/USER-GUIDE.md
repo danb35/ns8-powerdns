@@ -108,6 +108,13 @@ the [README](../README.md#install) explains:
 
 Choose **Save**. The instance starts answering at once.
 
+> **Saving opens port 53 to the internet.** powerdns opens UDP and TCP port 53 in the node's public
+> firewall zone, and answers anyone who can reach the addresses you ticked. That is what an
+> authoritative server is for, but it means every record in your zones can be looked up from
+> outside. The firewall rule covers the whole node, not only the ticked addresses, and is added even
+> if you tick none; in that case powerdns itself answers only on the cluster VPN. Secondaries do the
+> same when you save their settings. Removing the instance closes the port again.
+
 ![Settings of a primary that answers on its public IPv6 address](images/settings.png)
 
 ## Adding secondaries
