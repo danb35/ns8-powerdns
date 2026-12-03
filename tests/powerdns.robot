@@ -158,15 +158,6 @@ Check that the service key is registered
     ${output} =    Execute Command    redis-cli hget module/${module_id}/srv/tcp/powerdns-api port
     Should Not Be Empty    ${output}
 
-Check that a settled primary reconciles every hour
-    Wait Until Keyword Succeeds    2 min    5 sec    The timers have slowed down
-    # A restart begins with the minute timer again, which hands over to the hourly one
-    ${rc} =    Execute Command
-    ...    runagent -m ${module_id} bash -c 'systemctl --user stop powerdns-reconcile-hourly.timer && systemctl --user restart powerdns.service'
-    ...    return_rc=True  return_stdout=False
-    Should Be Equal As Integers    ${rc}  0
-    Wait Until Keyword Succeeds    2 min    5 sec    The timers have slowed down
-
 Check that a zone can be added and is served
     ${out} =    Run action    add-zone    {"zone":"${ZONE}"}
     Should Be Equal    ${out}[glue][0][ns_name]    ns1.robot.example
@@ -272,6 +263,16 @@ Check that the configuration survives the update to the image under test
     Should Not Be Empty    ${output}
     ${serial} =    Serial on the VPN address
     Should Match Regexp    ${serial}    ^[0-9]+$
+
+Check that a settled primary reconciles every hour
+    # After the update case: until then the update leg runs the stable release
+    Wait Until Keyword Succeeds    2 min    5 sec    The timers have slowed down
+    # A restart begins with the minute timer again, which hands over to the hourly one
+    ${rc} =    Execute Command
+    ...    runagent -m ${module_id} bash -c 'systemctl --user stop powerdns-reconcile-hourly.timer && systemctl --user restart powerdns.service'
+    ...    return_rc=True  return_stdout=False
+    Should Be Equal As Integers    ${rc}  0
+    Wait Until Keyword Succeeds    2 min    5 sec    The timers have slowed down
 
 Take screenshots of the configured pages
     [Tags]    ui
