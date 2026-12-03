@@ -29,7 +29,7 @@ from those addresses can read every record of the zones given to it.
 | The zones you give an external secondary, every record in them, and the node's public address | That secondary, such as a provider's secondary DNS service, over the internet. TSIG keeps transfers from being altered but does not encrypt them, so anyone on the path can read them | Only if you add an external secondary, on every change to those zones |
 | The names of the zones given to an external secondary | Its NOTIFY addresses, asked for each zone's serial | When the Replication page shows the external secondary's state |
 | The zone's name, and the node's IP address | Cloudflare (1.1.1.1) and, if it does not answer, Quad9 (9.9.9.9); and the name servers of the zone above yours, such as the `.com` registry's for `example.com` | Only when you choose **Check the parent zone** |
-| The API key, and through it full control of the zones | [dnshelper](https://github.com/danb35/ns8-dnshelper), on its request | Only if dnshelper is installed in the cluster. See [dnshelper's own page](https://github.com/danb35/ns8-dnshelper/blob/master/TERMS.md) |
+| The API key, and through it full control of the zones | [dnshelper](https://github.com/danb35/ns8-dnshelper), on its request. Other modules are refused | Only if dnshelper is installed in the cluster. See [dnshelper's own page](https://github.com/danb35/ns8-dnshelper/blob/master/TERMS.md) |
 | Zones, records, DNSSEC private keys, the API key, the secondaries' keys and the external secondaries' settings and keys | Your backup destination, encrypted by NS8 | If you have configured backups |
 | PowerDNS's log: zone names, transfers, notifications, and the addresses of the servers involved. Queries are not logged | NS8's log server, and any syslog server or Cloud Log Manager you forward logs to | As it happens |
 
@@ -44,8 +44,11 @@ These files are in the module's state directory:
 
 - the PowerDNS database: zones, records and, on a primary, the DNSSEC private keys and the
   secondaries' transfer keys, external ones included. It is not encrypted on the node.
-- `passwords.env`, mode 0600: the API key and, on a secondary, its transfer key. These are not
-  stored in Redis.
+- `passwords.env`, mode 0600: the API key and, on a secondary, its transfer key. They are not
+  kept in Redis with the module's settings. When powerdns gives the API key to dnshelper, or a
+  secondary in the cluster its transfer key, or you enter or display an external secondary's key,
+  the key passes through Redis as part of that task, and NS8 keeps finished tasks for 8 hours. Other
+  modules cannot read them; cluster administrators can.
 - `peers.json`, on a primary: the secondaries, with their VPN addresses and name server names, and
   the external secondaries, with their names, NOTIFY addresses, allowed source addresses, name
   servers and zones.
@@ -57,7 +60,8 @@ included, to the new instance.
 
 - `node:fwadm`, to open port 53 for this instance. The role also allows other firewall changes;
   powerdns adds and removes only its own service.
-- `powerdns@any:replica`, so that secondaries can register with the primary and unregister.
+- `powerdns@any:replica`, so that secondaries can register with the primary and unregister. An
+  instance can do this only for itself, and other modules are refused.
 - `dnshelper@any:dnsreader`, used only to ask dnshelper whether it manages a zone. The role also
   allows listing zones and reading records through dnshelper, as far as dnshelper's access rules
   permit; powerdns does not use it for that.

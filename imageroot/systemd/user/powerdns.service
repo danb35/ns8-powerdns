@@ -11,6 +11,8 @@
 #
 [Unit]
 Description=PowerDNS Authoritative server
+# A primary slows the timer down once it has settled: check again after each start
+Wants=powerdns-reconcile.timer
 
 [Service]
 Environment=PODMAN_SYSTEMD_UNIT=%n

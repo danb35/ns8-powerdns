@@ -74,6 +74,12 @@ Refused action
     Should Not Be Equal As Integers    ${rc}  0
     Should Contain    ${output}${stderr}    ${code}
 
+The timers have slowed down
+    ${hourly} =    Execute Command    runagent -m ${module_id} systemctl --user is-active powerdns-reconcile-hourly.timer
+    Should Be Equal    ${hourly}    active
+    ${minute} =    Execute Command    runagent -m ${module_id} systemctl --user is-active powerdns-reconcile.timer
+    Should Be Equal    ${minute}    inactive
+
 Serial on the VPN address
     # Asks the running server over DNS, with the module's own stub resolver
     ${vpn} =    Execute Command    redis-cli hget node/1/vpn ip_address
@@ -257,6 +263,16 @@ Check that the configuration survives the update to the image under test
     Should Not Be Empty    ${output}
     ${serial} =    Serial on the VPN address
     Should Match Regexp    ${serial}    ^[0-9]+$
+
+Check that a settled primary reconciles every hour
+    # After the update case: until then the update leg runs the stable release
+    Wait Until Keyword Succeeds    2 min    5 sec    The timers have slowed down
+    # A restart begins with the minute timer again, which hands over to the hourly one
+    ${rc} =    Execute Command
+    ...    runagent -m ${module_id} bash -c 'systemctl --user stop powerdns-reconcile-hourly.timer && systemctl --user restart powerdns.service'
+    ...    return_rc=True  return_stdout=False
+    Should Be Equal As Integers    ${rc}  0
+    Wait Until Keyword Succeeds    2 min    5 sec    The timers have slowed down
 
 Take screenshots of the configured pages
     [Tags]    ui

@@ -155,6 +155,7 @@ address, and local actions call the API there too. On a secondary it is 127.0.0.
 - The traffic is plain HTTP inside WireGuard. The API key travels inside the encrypted tunnel,
   never over a public network. This matches dnshelper's own advice for the PowerDNS provider
   ("a private network").
+- The primary's API cannot stay on loopback: dnshelper calls it directly, and may be on another node.
 
 ## 5. Zones
 
@@ -247,6 +248,12 @@ metadata and asks for a transfer, since a refused zone also backs off. It runs w
 registers, once the catalog has arrived, and from a systemd timer every minute (`AccuracySec=5s`, since
 the default of one minute lets the runs drift two minutes apart). PowerDNS offers no hook on a catalog
 transfer, so for a new zone the timer is the only trigger.
+
+A primary needs the minute timer only while it is a copy in standby or waiting for its original
+(§10). Otherwise each run costs most of a second of CPU and two journal lines to find nothing to do, so
+`reconcile` then starts `powerdns-reconcile-hourly.timer` and stops the minute one. The hourly run
+repairs the service key if it was lost. The minute timer stays enabled, and `powerdns.service` wants
+it, so every boot, restart, update and clone begins with it and settles by itself.
 
 ### 6.3 Security
 
@@ -544,6 +551,18 @@ Records in the powerdns actions use dnshelper's shape (`name` relative to the zo
 |---|---|---|
 | `replica` | `register-secondary`, `unregister-secondary` | `powerdns@any:replica`, i.e. other powerdns instances |
 | `dnsprovider` | `get-provider-config`, `list-zones` | `powerdns@any:dnsprovider`, i.e. dnshelper |
+
+Any module can ask for either role in its own image label, so the roles alone do not protect the
+API key or the transfer keys. These actions also check the caller, `AGENT_TASK_USER`, which the
+api-server sets from the caller's login (the core's `allocate-ports` does the same):
+
+- `get-provider-config` answers only `module/dnshelper<N>`. PowerDNS has one API key, with no
+  narrower scope to hand out.
+- `register-secondary` and `unregister-secondary` answer only `module/powerdns<N>`, and only for its
+  own `module_id`.
+
+Administrators are not restricted. The check trusts the module's name, so an image named
+`dnshelper` or `powerdns` that an administrator installs from elsewhere passes it.
 
 ### 9.3 Authorizations declared in `build-images.sh`
 

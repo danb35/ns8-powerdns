@@ -4,7 +4,8 @@
 #
 
 # Catalog members need their transfer key set (DESIGN 6.2), and a primary copy
-# leaves standby when the other primary is gone (DESIGN 10).
+# leaves standby when the other primary is gone (DESIGN 10). A primary with nothing to
+# wait for stops this timer and starts powerdns-reconcile-hourly.timer (DESIGN 6.2).
 [Unit]
 Description=Reconcile PowerDNS replication state every minute
 

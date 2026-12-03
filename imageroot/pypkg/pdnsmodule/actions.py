@@ -6,6 +6,7 @@
 
 import json
 import os
+import re
 import secrets as pysecrets
 import subprocess
 import sys
@@ -30,6 +31,21 @@ def _require_primary(values, write=True):
 def _require_configured(values):
     if not values.get('POWERDNS_ROLE'):
         raise core.ActionError('role', 'not_configured', '')
+
+
+def _require_caller(module_name, module_id=None):
+    """Any module can ask for a role in its image label: check who is calling (DESIGN 9.2).
+
+    The api-server sets AGENT_TASK_USER from the caller's login, so a module cannot choose it.
+    It is module/<id> for a module; administrators and the core are not restricted.
+    """
+    caller = os.environ.get('AGENT_TASK_USER', '')
+    if not caller.startswith('module/'):
+        return
+    caller_id = caller[len('module/'):]
+    if not re.fullmatch(module_name + r'[0-9]+', caller_id) or module_id not in (None, caller_id):
+        ns.log('refused a call from %s' % caller, agent.SD_WARNING)
+        raise core.ActionError('caller', 'caller_not_allowed', caller)
 
 
 # --- configure-module -------------------------------------------------------
@@ -257,6 +273,7 @@ def delete_records(request):
 # --- replication ------------------------------------------------------------
 
 def register_secondary(request):
+    _require_caller('powerdns', request['module_id'])
     values = config.env()
     _require_primary(values)
     rdb = ns.redis()
@@ -268,6 +285,7 @@ def register_secondary(request):
 
 
 def unregister_secondary(request):
+    _require_caller('powerdns', request['module_id'])
     values = config.env()
     _require_primary(values, write=False)
     with ns.peers_lock():
@@ -361,6 +379,8 @@ def get_dns_status(_request):
 # --- dnshelper --------------------------------------------------------------
 
 def get_provider_config(_request):
+    # PowerDNS has a single API key, with full control of every zone
+    _require_caller('dnshelper')
     values = config.env()
     _require_primary(values)
     rdb = ns.redis()

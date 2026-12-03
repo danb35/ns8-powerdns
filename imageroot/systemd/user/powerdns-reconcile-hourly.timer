@@ -1,0 +1,13 @@
+#
+# Copyright (C) 2026 Dan Brown
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+# Never enabled: reconcile starts it on a primary, in place of powerdns-reconcile.timer.
+[Unit]
+Description=Reconcile PowerDNS replication state every hour
+
+[Timer]
+Unit=powerdns-reconcile.service
+OnActiveSec=1h
+OnUnitActiveSec=1h
