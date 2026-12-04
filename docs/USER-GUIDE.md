@@ -63,7 +63,8 @@ You need:
   powerdns opens the port in the node's firewall. If the node is behind a router that does NAT,
   forward UDP and TCP port 53 on the router to the node as well.
 - **Port 53 free on those addresses.** The Samba DC, dnsmasq, Pi-hole and AdGuard Home may already
-  hold it. The Settings page shows which addresses are in use.
+  hold it. The Settings page shows which addresses are in use. If you may add one of them later, see
+  [Other DNS services on the same node](#other-dns-services-on-the-same-node).
 - **A host name for each server**, such as `ns1.example.com` and `ns2.example.com`. Each name must
   have an A or AAAA record with the server's public address, wherever that name's own zone is
   hosted: here, or at another DNS host.
@@ -116,6 +117,22 @@ Choose **Save**. The instance starts answering at once.
 > same when you save their settings. Removing the instance closes the port again.
 
 ![Settings of a primary that answers on its public IPv6 address](images/settings.png)
+
+### Other DNS services on the same node
+
+Only one service can use port 53 on an address. powerdns takes it on every address you ticked, and
+**always on the node's cluster VPN address**, on a primary and on a secondary alike. Keep this in
+mind when you set up another DNS service on the node later, because that service may not warn you:
+
+- **Samba DC:** give it an address of its own. Do not choose an address powerdns uses, or the VPN
+  address.
+- **dnsmasq:** with its DNS server enabled, it takes port 53 on *every* address of the interface you
+  choose, so a second address on the same interface is not enough. Choose an interface that has none
+  of powerdns's addresses, and not the VPN interface.
+- **Pi-hole, AdGuard Home and others:** let them listen only on addresses powerdns does not use.
+
+If two services do share an address, the one that starts second fails to start. That can be powerdns,
+and it may not show until the node is restarted.
 
 ## Adding secondaries
 
@@ -383,7 +400,7 @@ These are the messages you may see, with what to check.
 |---|---|
 | This cluster already has a primary | Only one primary per cluster. Configure this instance as a secondary of it |
 | The role cannot be changed | Remove the instance and install it again with the other role |
-| Port 53 is in use on an address | Another service answers DNS there. Choose another address, or stop that service on this address |
+| Port 53 is in use on an address | Another service answers DNS there. Choose another address, or stop that service on this address. See [Other DNS services on the same node](#other-dns-services-on-the-same-node) |
 | The primary refused the registration | The secondary could not register. Check that the primary is running and reachable over the cluster VPN, then save the secondary's settings again |
 | Only a primary can do this | Zones and records are changed on the primary. A secondary shows them read-only |
 | This instance is in standby | A restored or cloned primary, waiting for the original to be removed. See [Backup, restore and moving the primary](#backup-restore-and-moving-the-primary) |

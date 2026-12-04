@@ -37,14 +37,15 @@ def _require_caller(module_name, module_id=None):
     """Any module can ask for a role in its image label: check who is calling (DESIGN 9.2).
 
     The api-server sets AGENT_TASK_USER from the caller's login, so a module cannot choose it.
-    It is module/<id> for a module; administrators and the core are not restricted.
+    It is module/<id> for a module; administrators are not restricted. A task with no user is
+    refused: the core sets it only "if available", and api-cli as root on a node sends none.
     """
     caller = os.environ.get('AGENT_TASK_USER', '')
-    if not caller.startswith('module/'):
+    if caller and not caller.startswith('module/'):
         return
     caller_id = caller[len('module/'):]
     if not re.fullmatch(module_name + r'[0-9]+', caller_id) or module_id not in (None, caller_id):
-        ns.log('refused a call from %s' % caller, agent.SD_WARNING)
+        ns.log('refused a call from %s' % (caller or 'an unnamed caller'), agent.SD_WARNING)
         raise core.ActionError('caller', 'caller_not_allowed', caller)
 
 
