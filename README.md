@@ -138,7 +138,8 @@ For support and maintenance. [DESIGN.md](DESIGN.md) gives the reasons behind eac
 The PowerDNS HTTP API listens at the TCP port NS8 assigns (`TCP_PORT`) and needs the API key. On a
 primary it listens on the cluster VPN address and accepts the cluster network, because dnshelper calls
 it directly and may run on another node. `get-provider-config` gives the key to dnshelper instances
-only. On a secondary it listens on 127.0.0.1 only.
+only; run with `api-cli` as root on a node it is refused, because that call carries no user name.
+The key is in `state/passwords.env`. On a secondary the API listens on 127.0.0.1 only.
 
 ### Files in `state/`
 

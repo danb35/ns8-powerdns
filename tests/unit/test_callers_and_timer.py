@@ -41,7 +41,7 @@ class Callers(unittest.TestCase):
 
     def test_only_dnshelper_gets_the_api_key(self):
         for caller, allowed in (('module/dnshelper1', True), ('module/dnshelper12', True),
-                                ('admin', True), ('cluster', True), ('', True),
+                                ('admin', True), ('cluster', True), ('', False),
                                 ('module/mail1', False), ('module/powerdns1', False), ('module/dnshelper', False),
                                 ('module/dnshelperx1', False), ('module/xdnshelper1', False),
                                 ('module/dnshelper1\n', False), ('module/', False)):
@@ -50,12 +50,20 @@ class Callers(unittest.TestCase):
 
     def test_a_secondary_registers_only_itself(self):
         for action in ('register-secondary', 'unregister-secondary'):
-            for caller, allowed in (('module/powerdns2', True), ('admin', True),
+            for caller, allowed in (('module/powerdns2', True), ('admin', True), ('', False),
                                     ('module/powerdns3', False), ('module/powerdns22', False),
                                     ('module/mail1', False), ('module/dnshelper1', False)):
                 with self.subTest(action=action, caller=caller):
                     request = {'module_id': 'powerdns2', 'address': '10.5.4.2'}
                     self.assertEqual(self.reaches_the_action(action, caller, request), allowed)
+
+    def test_a_task_without_a_user_is_refused(self):
+        with mock.patch.dict(os.environ), mock.patch.object(ns, 'log'):
+            os.environ.pop('AGENT_TASK_USER', None)
+            for action in ('get-provider-config', 'register-secondary', 'unregister-secondary'):
+                with self.subTest(action=action), self.assertRaises(core.ActionError) as refused:
+                    actions.ACTIONS[action]({'module_id': 'powerdns2', 'address': '10.5.4.2'})
+                self.assertEqual(refused.exception.code, 'caller_not_allowed')
 
     def test_another_module_cannot_register_under_its_own_name(self):
         self.assertFalse(self.reaches_the_action('register-secondary', 'module/mail1',

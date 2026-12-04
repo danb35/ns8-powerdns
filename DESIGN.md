@@ -561,7 +561,9 @@ api-server sets from the caller's login (the core's `allocate-ports` does the sa
 - `register-secondary` and `unregister-secondary` answer only `module/powerdns<N>`, and only for its
   own `module_id`.
 
-Administrators are not restricted. The check trusts the module's name, so an image named
+Administrators are not restricted. A task with no user is refused, so the check fails closed. That
+includes `api-cli` run as root on a node, which writes the task straight to Redis without a user; root
+can read the key in `passwords.env` instead. The check trusts the module's name, so an image named
 `dnshelper` or `powerdns` that an administrator installs from elsewhere passes it.
 
 ### 9.3 Authorizations declared in `build-images.sh`

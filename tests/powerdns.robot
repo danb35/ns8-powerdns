@@ -170,11 +170,6 @@ Check that records can be written
     Should Be True    ${out}[editable]
     Refused action    set-records    {"zone":"${ZONE}","records":[{"name":"@","type":"NS","data":"x.example.org"}]}    apex_protected
 
-Check that dnshelper can be given the provider configuration
-    ${out} =    Run action    get-provider-config
-    Should Be Equal    ${out}[provider]    powerdns
-    Should Contain    ${out}[zones]    ${ZONE}
-
 Check that DNSSEC can be enabled and shows a DS record
     ${out} =    Run action    update-zone    {"zone":"${ZONE}","dnssec":true}
     Should Be True    ${out}[dnssec]
@@ -263,6 +258,12 @@ Check that the configuration survives the update to the image under test
     Should Not Be Empty    ${output}
     ${serial} =    Serial on the VPN address
     Should Match Regexp    ${serial}    ^[0-9]+$
+
+Check that a caller without a name gets no keys
+    # api-cli as root sends no user. dnshelper, which has a name, adopted the zones above.
+    # After the update case: the stable release still answers.
+    Refused action    get-provider-config    {}    caller_not_allowed
+    Refused action    register-secondary    {"module_id":"powerdns99","address":"10.5.4.99"}    caller_not_allowed
 
 Check that a settled primary reconciles every hour
     # After the update case: until then the update leg runs the stable release
