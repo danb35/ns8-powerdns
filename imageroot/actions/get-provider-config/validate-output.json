@@ -3,45 +3,82 @@
     "title": "get-provider-config output",
     "$id": "http://schema.nethserver.org/powerdns/get-provider-config-output.json",
     "description": "Role dnsprovider. What dnshelper needs to adopt this server's zones",
-    "type": "object",
-    "required": [
-        "provider",
-        "fields",
-        "zones"
-    ],
-    "additionalProperties": false,
-    "properties": {
-        "provider": {
-            "type": "string",
-            "enum": [
-                "powerdns"
-            ]
-        },
-        "fields": {
+    "oneOf": [
+        {
             "type": "object",
             "required": [
-                "api_url",
-                "api_key",
-                "server_id"
+                "provider",
+                "fields",
+                "zones"
             ],
             "additionalProperties": false,
             "properties": {
-                "api_url": {
-                    "type": "string"
+                "provider": {
+                    "type": "string",
+                    "enum": [
+                        "powerdns"
+                    ]
                 },
-                "api_key": {
-                    "type": "string"
+                "fields": {
+                    "type": "object",
+                    "required": [
+                        "api_url",
+                        "api_key",
+                        "server_id"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "api_url": {
+                            "type": "string"
+                        },
+                        "api_key": {
+                            "type": "string"
+                        },
+                        "server_id": {
+                            "type": "string"
+                        }
+                    }
                 },
-                "server_id": {
-                    "type": "string"
+                "zones": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
-        "zones": {
-            "type": "array",
-            "items": {
-                "type": "string"
+        {
+            "type": "object",
+            "required": [
+                "sealed"
+            ],
+            "additionalProperties": false,
+            "description": "The output, encrypted for the caller's public_key",
+            "properties": {
+                "sealed": {
+                    "type": "object",
+                    "required": [
+                        "key",
+                        "iv",
+                        "data"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "key": {
+                            "type": "string",
+                            "description": "AES-256 key wrapped with RSA-OAEP SHA-256"
+                        },
+                        "iv": {
+                            "type": "string",
+                            "description": "AES-GCM nonce"
+                        },
+                        "data": {
+                            "type": "string",
+                            "description": "The output's JSON, encrypted with AES-GCM"
+                        }
+                    }
+                }
             }
         }
-    }
+    ]
 }

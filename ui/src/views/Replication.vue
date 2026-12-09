@@ -683,7 +683,7 @@ export default {
       if (!this.validate(data)) return;
       this.loading.save = true;
       try {
-        const out = await this.runTask(
+        const out = await this.runSealedTask(
           f.id ? "update-external-secondary" : "add-external-secondary",
           data,
           f.id
@@ -694,7 +694,12 @@ export default {
         if (out.key) this.key = { ...out.key, peer: out.secondary.name };
         await this.load();
       } catch (failure) {
-        if (failure.validationErrors) {
+        if (failure.notSealed) {
+          // Saved, but the key is not shown: "Show key" asks for it again
+          this.form = null;
+          await this.load();
+          this.error.load = failure.message;
+        } else if (failure.validationErrors) {
           for (const e of failure.validationErrors) {
             const text = this.$t("errors." + e.error, { value: e.value });
             if (
@@ -714,7 +719,7 @@ export default {
     },
     async showKey(x) {
       try {
-        const out = await this.runTask("get-external-secondary-key", {
+        const out = await this.runSealedTask("get-external-secondary-key", {
           id: x.id,
         });
         this.key = { ...out, peer: x.name };

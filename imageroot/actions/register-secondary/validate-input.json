@@ -31,6 +31,11 @@
                 "type": "string"
             },
             "description": "Its public addresses, shown as glue"
+        },
+        "public_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Base64 DER (SPKI) RSA-OAEP key of 2048 bits or more: the output comes back sealed for it"
         }
     }
 }

@@ -145,7 +145,8 @@ its own actions to manage the consumer zone.
 **Secret in task output (8.1).** Precedent: ns8-mail's `reveal-master-credentials` returns a password
 the same way. Redis ACLs limit a module to its own `task/module/<id>/*` keys and the default user cannot
 read `task/` at all, so the output is not visible to other modules, unlike `state/environment`. It does
-pass through Redis, and is visible to cluster administrators, who can read the key anyway.
+pass through Redis, and is visible to cluster administrators, who can read the key anyway. The core stores
+output as it is for 8 hours, so the actions that return a key now seal it for the caller (DESIGN 9.2).
 
 **A copy on its original's node cannot run (10).** Both need port 53 on the VPN address, and the core
 removes the original only after the copy has succeeded. So a restore with `replace` failed on a one-node

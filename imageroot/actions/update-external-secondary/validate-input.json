@@ -101,6 +101,11 @@
                     "description": "Replace the key with a new generated one"
                 }
             }
+        },
+        "public_key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Base64 DER (SPKI) RSA-OAEP key of 2048 bits or more: the output comes back sealed for it"
         }
     }
 }

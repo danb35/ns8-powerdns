@@ -5,6 +5,7 @@
 import to from "await-to-js";
 import { mapState } from "vuex";
 import { TaskService, UtilService } from "@nethserver/ns8-ui-lib";
+import { createSealKey, openSealed } from "../lib/seal";
 
 // Runs a module action and resolves with its output. Rejects with
 // { validationErrors } for a refusal the administrator can act on, or
@@ -53,6 +54,26 @@ export default {
           }
         });
       });
+    },
+    // For an action that returns a secret: the output comes back encrypted for
+    // a key pair of this page, so Redis keeps only ciphertext (DESIGN 9.2).
+    async runSealedTask(action, data, title) {
+      const seal = await createSealKey();
+      const output = await this.runTask(
+        action,
+        { ...(data || {}), public_key: seal.publicKey },
+        title
+      );
+      try {
+        return await openSealed(output, seal);
+      } catch (e) {
+        console.error(`${action}: ${e.message || e.name}`);
+        // The action ran: whatever it changed is done
+        throw {
+          message: this.$t("errors.output_not_sealed"),
+          notSealed: true,
+        };
+      }
     },
     // The text of a rejection from runTask
     taskErrorText(failure) {

@@ -3,22 +3,59 @@
     "title": "get-external-secondary-key output",
     "$id": "http://schema.nethserver.org/powerdns/get-external-secondary-key-output.json",
     "description": "The TSIG key to give the provider",
-    "type": "object",
-    "required": [
-        "key_name",
-        "algorithm",
-        "secret"
-    ],
-    "additionalProperties": false,
-    "properties": {
-        "key_name": {
-            "type": "string"
+    "oneOf": [
+        {
+            "type": "object",
+            "required": [
+                "key_name",
+                "algorithm",
+                "secret"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "key_name": {
+                    "type": "string"
+                },
+                "algorithm": {
+                    "type": "string"
+                },
+                "secret": {
+                    "type": "string"
+                }
+            }
         },
-        "algorithm": {
-            "type": "string"
-        },
-        "secret": {
-            "type": "string"
+        {
+            "type": "object",
+            "required": [
+                "sealed"
+            ],
+            "additionalProperties": false,
+            "description": "The output, encrypted for the caller's public_key",
+            "properties": {
+                "sealed": {
+                    "type": "object",
+                    "required": [
+                        "key",
+                        "iv",
+                        "data"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "key": {
+                            "type": "string",
+                            "description": "AES-256 key wrapped with RSA-OAEP SHA-256"
+                        },
+                        "iv": {
+                            "type": "string",
+                            "description": "AES-GCM nonce"
+                        },
+                        "data": {
+                            "type": "string",
+                            "description": "The output's JSON, encrypted with AES-GCM"
+                        }
+                    }
+                }
+            }
         }
-    }
+    ]
 }

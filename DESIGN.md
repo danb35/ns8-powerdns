@@ -473,7 +473,8 @@ The API key is generated at install (`create-module/10genpasswords`, `state/pass
 `reveal-master-credentials` does the same. Task output passes through Redis, but ACLs limit a module
 to its own `task/module/<id>/*` keys and the default user cannot read `task/`, so unlike
 `state/environment` other modules cannot see it. Cluster administrators can, and they can read the
-key anyway.
+key anyway. The core masks secrets in a task's input but stores output and `error` as they are, for
+8 hours, so actions that return a secret can seal it (9.2, Sealed output).
 
 ### 8.2 What ns8-dnshelper must add
 
@@ -565,6 +566,34 @@ Administrators are not restricted. A task with no user is refused, so the check 
 includes `api-cli` run as root on a node, which writes the task straight to Redis without a user; root
 can read the key in `passwords.env` instead. The check trusts the module's name, so an image named
 `dnshelper` or `powerdns` that an administrator installs from elsewhere passes it.
+
+#### Sealed output
+
+The core keeps finished tasks in Redis for 8 hours. It masks input keys ending in `password`,
+`secret`, `token`, `key` or `pass`, but stores output and `error` as they are. So the actions that
+return a secret accept a `public_key`: a base64 DER (SPKI) RSA key of 2048 bits or more. The output
+then comes back as `{"sealed": {"key", "iv", "data"}}`: the output's JSON encrypted with a fresh
+AES-256-GCM key, that key wrapped with RSA-OAEP SHA-256. It is the format of ns8-kopia
+(`pypkg/pdnsmodule/sealing.py`, `ui/src/lib/seal.js`).
+
+| Action | Caller with a key |
+|---|---|
+| `get-external-secondary-key`, `add-external-secondary`, `update-external-secondary` | the Replication page, with a non-extractable WebCrypto key pair made for each request |
+| `register-secondary` | a secondary, with a key pair made for each registration and kept in memory |
+| `get-provider-config` | dnshelper, once it sends one; until then the API key is in clear |
+
+- The dispatcher (`actions.run_with`) checks the key before the action runs, so an invalid key
+  (`invalid_public_key`) changes nothing. Without a key the output is in clear, so `api-cli` still
+  works. The caller checks above still apply: a key does not let another module get a secret.
+- A caller that sent a key refuses output in clear. The secondary fails with
+  `registration_not_sealed`; the page shows nothing.
+- An older primary's `register-secondary` refuses the extra property (`additionalProperties: false`)
+  with `additional_property_not_allowed`. The secondary then registers again without a key, gets the
+  transfer key in clear, as before, and logs a warning. Update the primary to stop that.
+- Each output schema is a `oneOf` of the clear and the sealed form. The agent validates output and
+  writes the failing values to the task's `error`, so a schema that refused a valid output would put
+  the secret there.
+- No secret reaches stderr: `ApiError` carries PowerDNS's answer, not the request.
 
 ### 9.3 Authorizations declared in `build-images.sh`
 
