@@ -66,7 +66,11 @@
         "list-zones": "List zones",
         "get-records": "Get records",
         "list-secondaries": "List secondaries",
-        "get-external-secondary-key": "Get key"
+        "get-external-secondary-key": "Get key",
+        "add-external-secondary": "Add external secondary",
+        "update-external-secondary": "Edit external secondary",
+        "remove-external-secondary": "Remove external secondary",
+        "remove-secondary": "Remove secondary"
     },
     "error": {
         "error": "Error",
