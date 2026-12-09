@@ -66,7 +66,11 @@
         "list-zones": "Elenca le zone",
         "get-records": "Ottieni i record",
         "list-secondaries": "Elenca le secondarie",
-        "get-external-secondary-key": "Ottieni la chiave"
+        "get-external-secondary-key": "Ottieni la chiave",
+        "add-external-secondary": "Aggiungi secondaria esterna",
+        "update-external-secondary": "Modifica secondaria esterna",
+        "remove-external-secondary": "Rimuovi secondaria esterna",
+        "remove-secondary": "Rimuovi secondaria"
     },
     "error": {
         "error": "Errore",
@@ -267,6 +271,9 @@
         "address_not_on_node": "{value} non è un indirizzo di questo nodo.",
         "address_busy": "La porta 53 è in uso su {value}.",
         "registration_failed": "La primaria {value} ha rifiutato la registrazione.",
+        "registration_not_sealed": "La primaria {value} ha inviato la chiave di trasferimento senza cifrarla, quindi è stata rifiutata.",
+        "invalid_public_key": "La chiave di cifratura inviata con la richiesta non è valida.",
+        "output_not_sealed": "La chiave è tornata senza cifratura, quindi non viene mostrata.",
         "not_a_primary": "Solo una primaria può farlo.",
         "primary_standby": "Questa istanza è in standby e non accetta modifiche.",
         "not_configured": "Configura prima questa istanza.",

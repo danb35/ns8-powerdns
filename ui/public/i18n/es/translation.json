@@ -66,7 +66,11 @@
         "list-zones": "Listar zonas",
         "get-records": "Obtener registros",
         "list-secondaries": "Listar secundarias",
-        "get-external-secondary-key": "Obtener la clave"
+        "get-external-secondary-key": "Obtener la clave",
+        "add-external-secondary": "Añadir secundaria externa",
+        "update-external-secondary": "Editar secundaria externa",
+        "remove-external-secondary": "Eliminar secundaria externa",
+        "remove-secondary": "Eliminar secundaria"
     },
     "error": {
         "error": "Error",
@@ -267,6 +271,9 @@
         "address_not_on_node": "{value} no es una dirección de este nodo.",
         "address_busy": "El puerto 53 está en uso en {value}.",
         "registration_failed": "La primaria {value} ha rechazado el registro.",
+        "registration_not_sealed": "La primaria {value} envió la clave de transferencia sin cifrar, así que se rechazó.",
+        "invalid_public_key": "La clave de cifrado enviada con la solicitud no es válida.",
+        "output_not_sealed": "La clave volvió sin cifrar, así que no se muestra.",
         "not_a_primary": "Solo una primaria puede hacer esto.",
         "primary_standby": "Esta instancia está en espera y no acepta cambios.",
         "not_configured": "Configure primero esta instancia.",

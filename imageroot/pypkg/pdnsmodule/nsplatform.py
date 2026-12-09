@@ -245,19 +245,55 @@ def managed_by_dnshelper(zone):
 
 # --- replication, secondary side (DESIGN 6.2) -------------------------------
 
+def _refused_public_key(response, public_key):
+    """An older primary's input schema has no public_key, and refuses any extra property."""
+    if response.get('exit_code') != 10 or not isinstance(response.get('output'), list):
+        return False
+    return any(isinstance(e, dict) and str(e.get('error', '')).endswith('additional_property_not_allowed')
+               and (e.get('value') == public_key or 'public_key' in str(e.get('field', '')))
+               for e in response['output'])
+
+
+def _run_register(primary_id, data):
+    return agent.tasks.run('module/' + primary_id, action='register-secondary', data=data,
+                           extra={'isNotificationHidden': True})
+
+
+def _register(primary_id, data):
+    """Ask the primary for the transfer key, sealed so that Redis keeps only ciphertext (DESIGN 9.2).
+
+    An older primary refuses the public key: ask again without it, and the key comes back in clear,
+    as it did before. Once a key was accepted, an answer in clear is refused.
+    """
+    from . import sealing
+    private_key, public_key = sealing.new_key_pair()
+    response = _run_register(primary_id, dict(data, public_key=public_key))
+    if _refused_public_key(response, public_key):
+        log('%s cannot seal the transfer key: update it. Registering without sealing' % primary_id, agent.SD_WARNING)
+        response = _run_register(primary_id, data)
+        private_key = None
+    if response.get('exit_code') != 0:
+        raise core.ActionError('primary', 'registration_failed', primary_id, str(response.get('error', ''))[:200])
+    if private_key is None:
+        return response['output']
+    try:
+        return sealing.open_sealed(response['output'], private_key)
+    except sealing.NotSealed as e:
+        # Not the output itself: it may hold the key in clear
+        log('registration on %s: %s' % (primary_id, e), agent.SD_ERR)
+        raise core.ActionError('primary', 'registration_not_sealed', primary_id) from None
+
+
 def register_with_primary(values, primary, restart_on_address_change=True):
     """Register on the primary, then store the key and make PowerDNS follow the catalog."""
     module_id = os.environ['MODULE_ID']
-    response = agent.tasks.run('module/' + primary['module_id'], action='register-secondary', data={
+    output = _register(primary['module_id'], {
         'module_id': module_id,
         'address': vpn_address(redis()),
         'ns_name': values.get('NS_NAME', ''),
         'advertise': values.get('ADVERTISE', 'true') == 'true',
         'addresses': config.listen_addresses(values),
-    }, extra={'isNotificationHidden': True})
-    if response.get('exit_code') != 0:
-        raise core.ActionError('primary', 'registration_failed', primary['module_id'], str(response.get('error', ''))[:200])
-    output = response['output']
+    })
     config.write_secrets({'TSIG_KEY_NAME': output['tsig_key'], 'TSIG_KEY_SECRET': output['tsig_secret'],
                           'TSIG_KEY_OWNER': module_id})
     changed = values.get('PRIMARY_ADDRESS') != primary['host']

@@ -3,93 +3,130 @@
     "title": "add-external-secondary output",
     "$id": "http://schema.nethserver.org/powerdns/add-external-secondary-output.json",
     "description": "The new peer, and its TSIG key when it uses one",
-    "type": "object",
-    "required": [
-        "secondary"
-    ],
-    "additionalProperties": false,
-    "properties": {
-        "secondary": {
+    "oneOf": [
+        {
             "type": "object",
             "required": [
-                "id",
-                "name",
-                "notify",
-                "auth",
-                "tsig_key",
-                "transfer_from",
-                "ns_names",
-                "advertise",
-                "zones"
+                "secondary"
             ],
+            "additionalProperties": false,
             "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "notify": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "auth": {
-                    "type": "string"
-                },
-                "tsig_key": {
-                    "type": "string"
-                },
-                "transfer_from": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "ns_names": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "advertise": {
-                    "type": "boolean"
-                },
-                "zones": {
-                    "oneOf": [
-                        {
+                "secondary": {
+                    "type": "object",
+                    "required": [
+                        "id",
+                        "name",
+                        "notify",
+                        "auth",
+                        "tsig_key",
+                        "transfer_from",
+                        "ns_names",
+                        "advertise",
+                        "zones"
+                    ],
+                    "properties": {
+                        "id": {
                             "type": "string"
                         },
-                        {
+                        "name": {
+                            "type": "string"
+                        },
+                        "notify": {
                             "type": "array",
                             "items": {
                                 "type": "string"
                             }
+                        },
+                        "auth": {
+                            "type": "string"
+                        },
+                        "tsig_key": {
+                            "type": "string"
+                        },
+                        "transfer_from": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "ns_names": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "advertise": {
+                            "type": "boolean"
+                        },
+                        "zones": {
+                            "oneOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            ]
                         }
-                    ]
+                    }
+                },
+                "key": {
+                    "type": "object",
+                    "required": [
+                        "key_name",
+                        "algorithm",
+                        "secret"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "key_name": {
+                            "type": "string"
+                        },
+                        "algorithm": {
+                            "type": "string"
+                        },
+                        "secret": {
+                            "type": "string"
+                        }
+                    }
                 }
             }
         },
-        "key": {
+        {
             "type": "object",
             "required": [
-                "key_name",
-                "algorithm",
-                "secret"
+                "sealed"
             ],
             "additionalProperties": false,
+            "description": "The output, encrypted for the caller's public_key",
             "properties": {
-                "key_name": {
-                    "type": "string"
-                },
-                "algorithm": {
-                    "type": "string"
-                },
-                "secret": {
-                    "type": "string"
+                "sealed": {
+                    "type": "object",
+                    "required": [
+                        "key",
+                        "iv",
+                        "data"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "key": {
+                            "type": "string",
+                            "description": "AES-256 key wrapped with RSA-OAEP SHA-256"
+                        },
+                        "iv": {
+                            "type": "string",
+                            "description": "AES-GCM nonce"
+                        },
+                        "data": {
+                            "type": "string",
+                            "description": "The output's JSON, encrypted with AES-GCM"
+                        }
+                    }
                 }
             }
         }
-    }
+    ]
 }

@@ -66,7 +66,11 @@
         "list-zones": "عرض المناطق",
         "get-records": "الحصول على السجلات",
         "list-secondaries": "عرض الخوادم الثانوية",
-        "get-external-secondary-key": "الحصول على المفتاح"
+        "get-external-secondary-key": "الحصول على المفتاح",
+        "add-external-secondary": "إضافة خادم ثانوي خارجي",
+        "update-external-secondary": "تحرير الخادم الثانوي الخارجي",
+        "remove-external-secondary": "إزالة الخادم الثانوي الخارجي",
+        "remove-secondary": "إزالة الخادم الثانوي"
     },
     "error": {
         "error": "خطأ",
@@ -267,6 +271,9 @@
         "address_not_on_node": "{value} ليس عنوانًا لهذه العقدة.",
         "address_busy": "المنفذ 53 قيد الاستخدام على {value}.",
         "registration_failed": "رفض الخادم الأساسي {value} التسجيل.",
+        "registration_not_sealed": "أرسل الخادم الأساسي {value} مفتاح النقل دون تشفيره، لذا رُفض.",
+        "invalid_public_key": "مفتاح التشفير المرسل مع الطلب غير صالح.",
+        "output_not_sealed": "عاد المفتاح دون تشفير، لذا لا يُعرض.",
         "not_a_primary": "لا يمكن تنفيذ هذا إلا على خادم أساسي.",
         "primary_standby": "هذا المثيل في وضع الاستعداد ولا يقبل التغييرات.",
         "not_configured": "هيّئ هذا المثيل أولًا.",

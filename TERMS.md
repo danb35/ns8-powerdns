@@ -45,10 +45,14 @@ These files are in the module's state directory:
 - the PowerDNS database: zones, records and, on a primary, the DNSSEC private keys and the
   secondaries' transfer keys, external ones included. It is not encrypted on the node.
 - `passwords.env`, mode 0600: the API key and, on a secondary, its transfer key. They are not
-  kept in Redis with the module's settings. When powerdns gives the API key to dnshelper, or a
-  secondary in the cluster its transfer key, or you enter or display an external secondary's key,
-  the key passes through Redis as part of that task, and NS8 keeps finished tasks for 8 hours. Other
-  modules cannot read them; cluster administrators can.
+  kept in Redis with the module's settings. NS8 keeps finished tasks in Redis for 8 hours, and a
+  key a task returns is stored with it unless it is encrypted. The keys shown on the Replication
+  page, and the transfer key a secondary in the cluster receives, are encrypted for the page or the
+  secondary that asked, so Redis keeps only ciphertext. A secondary registering with a primary
+  that is not yet updated gets its key in clear, and the secondary logs a warning. The API key
+  powerdns gives dnshelper passes through Redis in clear until dnshelper asks for it encrypted. A
+  key you type in for an external secondary is part of the task's input, which NS8 masks. Other
+  modules cannot read tasks; cluster administrators can.
 - `peers.json`, on a primary: the secondaries, with their VPN addresses and name server names, and
   the external secondaries, with their names, NOTIFY addresses, allowed source addresses, name
   servers and zones.

@@ -66,7 +66,11 @@
         "list-zones": "Lister les zones",
         "get-records": "Obtenir les enregistrements",
         "list-secondaries": "Lister les secondaires",
-        "get-external-secondary-key": "Obtenir la clé"
+        "get-external-secondary-key": "Obtenir la clé",
+        "add-external-secondary": "Ajouter une secondaire externe",
+        "update-external-secondary": "Modifier la secondaire externe",
+        "remove-external-secondary": "Supprimer la secondaire externe",
+        "remove-secondary": "Supprimer la secondaire"
     },
     "error": {
         "error": "Erreur",
@@ -267,6 +271,9 @@
         "address_not_on_node": "{value} n'est pas une adresse de ce nœud.",
         "address_busy": "Le port 53 est utilisé sur {value}.",
         "registration_failed": "La primaire {value} a refusé l'enregistrement.",
+        "registration_not_sealed": "La primaire {value} a envoyé la clé de transfert sans la chiffrer, elle a donc été refusée.",
+        "invalid_public_key": "La clé de chiffrement envoyée avec la requête n’est pas valide.",
+        "output_not_sealed": "La clé est revenue sans chiffrement, elle n’est donc pas affichée.",
         "not_a_primary": "Seule une primaire peut faire cela.",
         "primary_standby": "Cette instance est en attente et n'accepte aucune modification.",
         "not_configured": "Configurez d'abord cette instance.",

@@ -501,7 +501,15 @@ def run_step(function, emit=True):
 
 
 def run_with(function, request, emit=False):
+    """Run a step. A public_key in the request seals its output (DESIGN 9.2); only the
+    actions that return a secret accept one in their input schema."""
+    key = None
     try:
+        # api-cli without --data sends null
+        if isinstance(request, dict) and 'public_key' in request:
+            from . import sealing
+            # Checked first, so a bad key leaves nothing half done
+            key = sealing.load_public_key(request.pop('public_key'))
         output = function(request)
     except core.ActionError as e:
         fail_validation(e)
@@ -513,7 +521,10 @@ def run_with(function, request, emit=False):
         print(agent.SD_WARNING + 'powerdns: %s' % e, file=sys.stderr)
         fail_validation(core.ActionError('role', 'service_unavailable', os.environ['MODULE_ID']))
     if emit:
-        json.dump(output if output is not None else {}, fp=sys.stdout)
+        output = output if output is not None else {}
+        if key is not None:
+            output = sealing.seal(output, key)
+        json.dump(output, fp=sys.stdout)
 
 
 def run(action):

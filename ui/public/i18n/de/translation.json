@@ -66,7 +66,11 @@
         "list-zones": "Zonen auflisten",
         "get-records": "Einträge abrufen",
         "list-secondaries": "Sekundäre Instanzen auflisten",
-        "get-external-secondary-key": "Schlüssel abrufen"
+        "get-external-secondary-key": "Schlüssel abrufen",
+        "add-external-secondary": "Externe sekundäre Instanz hinzufügen",
+        "update-external-secondary": "Externe sekundäre Instanz bearbeiten",
+        "remove-external-secondary": "Externe sekundäre Instanz entfernen",
+        "remove-secondary": "Sekundäre Instanz entfernen"
     },
     "error": {
         "error": "Fehler",
@@ -267,6 +271,9 @@
         "address_not_on_node": "{value} ist keine Adresse dieses Knotens.",
         "address_busy": "Port 53 ist auf {value} belegt.",
         "registration_failed": "Die primäre Instanz {value} hat die Registrierung abgelehnt.",
+        "registration_not_sealed": "Die primäre Instanz {value} hat den Transferschlüssel unverschlüsselt gesendet, daher wurde er abgelehnt.",
+        "invalid_public_key": "Der mit der Anfrage gesendete Verschlüsselungsschlüssel ist ungültig.",
+        "output_not_sealed": "Der Schlüssel kam unverschlüsselt zurück und wird daher nicht angezeigt.",
         "not_a_primary": "Das kann nur eine primäre Instanz.",
         "primary_standby": "Diese Instanz ist im Standby und nimmt keine Änderungen an.",
         "not_configured": "Konfigurieren Sie zuerst diese Instanz.",

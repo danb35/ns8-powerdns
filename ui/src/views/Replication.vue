@@ -13,7 +13,7 @@
       <cv-column>
         <NsInlineNotification
           kind="error"
-          :title="$t('action.list-secondaries')"
+          :title="$t('action.' + loadErrorAction)"
           :description="error.load"
           :showCloseButton="false"
         />
@@ -496,6 +496,8 @@ export default {
         "hmac-md5",
       ],
       loading: { load: true, save: false },
+      // The action named in the title of the error.load notification
+      loadErrorAction: "list-secondaries",
       error: {
         load: "",
         save: "",
@@ -578,7 +580,7 @@ export default {
           this.zones = zones.zones.map((z) => z.zone);
         }
       } catch (failure) {
-        this.error.load = this.taskErrorText(failure);
+        this.failLoad("list-secondaries", this.taskErrorText(failure));
       }
       this.loading.load = false;
     },
@@ -683,7 +685,7 @@ export default {
       if (!this.validate(data)) return;
       this.loading.save = true;
       try {
-        const out = await this.runTask(
+        const out = await this.runSealedTask(
           f.id ? "update-external-secondary" : "add-external-secondary",
           data,
           f.id
@@ -694,7 +696,15 @@ export default {
         if (out.key) this.key = { ...out.key, peer: out.secondary.name };
         await this.load();
       } catch (failure) {
-        if (failure.validationErrors) {
+        if (failure.notSealed) {
+          // Saved, but the key is not shown: "Show key" asks for it again
+          this.form = null;
+          await this.load();
+          this.failLoad(
+            f.id ? "update-external-secondary" : "add-external-secondary",
+            failure.message
+          );
+        } else if (failure.validationErrors) {
           for (const e of failure.validationErrors) {
             const text = this.$t("errors." + e.error, { value: e.value });
             if (
@@ -712,20 +722,28 @@ export default {
       }
       this.loading.save = false;
     },
+    failLoad(action, text) {
+      this.loadErrorAction = action;
+      this.error.load = text;
+    },
     async showKey(x) {
       try {
-        const out = await this.runTask("get-external-secondary-key", {
+        const out = await this.runSealedTask("get-external-secondary-key", {
           id: x.id,
         });
         this.key = { ...out, peer: x.name };
       } catch (failure) {
-        this.error.load = this.taskErrorText(failure);
+        this.failLoad(
+          "get-external-secondary-key",
+          this.taskErrorText(failure)
+        );
       }
     },
     async removeExternal() {
       const x = this.toRemoveExternal;
       this.toRemoveExternal = null;
       if (!x) return;
+      let text = "";
       try {
         await this.runTask(
           "remove-external-secondary",
@@ -733,14 +751,17 @@ export default {
           this.$t("external.removing", { name: x.name })
         );
       } catch (failure) {
-        this.error.load = this.taskErrorText(failure);
+        text = this.taskErrorText(failure);
       }
+      // load() clears the error: show it after
       await this.load();
+      if (text) this.failLoad("remove-external-secondary", text);
     },
     async remove() {
       const s = this.toRemove;
       this.toRemove = null;
       if (!s) return;
+      let text = "";
       try {
         await this.runTask(
           "remove-secondary",
@@ -748,9 +769,10 @@ export default {
           this.$t("replication.removing", { module: s.module_id })
         );
       } catch (failure) {
-        this.error.load = this.taskErrorText(failure);
+        text = this.taskErrorText(failure);
       }
       await this.load();
+      if (text) this.failLoad("remove-secondary", text);
     },
   },
 };
