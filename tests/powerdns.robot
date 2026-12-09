@@ -10,9 +10,8 @@ ${EXTERNAL_SECRET}    ${EMPTY}
 ${dnshelper_id}    ${EMPTY}
 ${ZONE2}    second.robot.example
 # install: the image under test on a clean node. update: the stable release from
-# ns8-repomd, upgraded to the image under test once it is configured. Set by the CI.
+# NethForge, upgraded to the image under test once it is configured. Set by the CI.
 ${SCENARIO}    install
-${REPOMD_URL}    https://danb35.github.io/ns8-repomd/
 
 *** Keywords ***
 Login to cluster-admin
@@ -111,8 +110,8 @@ Open zone details
 *** Test Cases ***
 Check if powerdns is installed correctly
     IF    '${SCENARIO}' == 'update'
-        # powerdns is not in the default repositories: by name, NS8 picks the stable release of ours
-        Run cluster action    add-repository    {"name":"danb35","url":"${REPOMD_URL}","status":true}
+        # NethForge is present but disabled: once enabled, NS8 picks its stable release by name
+        Run cluster action    alter-repository    {"name":"nethforge","status":true}
         ${output}  ${rc} =    Execute Command    add-module powerdns 1
         ...    return_rc=True
     ELSE

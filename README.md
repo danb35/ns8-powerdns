@@ -23,28 +23,32 @@ and how, including where testing changed the design.
 
 ### From the Software center (recommended)
 
-powerdns is published in the software repository at
-[danb35.github.io/ns8-repomd](https://danb35.github.io/ns8-repomd/) (source:
-[danb35/ns8-repomd](https://github.com/danb35/ns8-repomd)). Add it to the cluster once:
+powerdns is published in [NethForge](https://github.com/NethServer/ns8-nethforge), the NethServer
+community's software repository. Every NS8 cluster already has the repository, but it is disabled by
+default, so enable it once:
 
-1. In the cluster admin UI, open **Settings → Software repositories** and click **Add repository**.
-2. Enter a name (for example `danb35`) and the URL `https://danb35.github.io/ns8-repomd/`, leave
-   **Status** enabled, and click **Add repository**. NS8 warns about third-party repositories;
-   this one only lists the images published from this GitHub account.
-3. Open the **Software center**, find **powerdns**, and click **Install**. It needs NS8 core
+1. In the cluster admin UI, open **Settings → Software repositories**, open the menu on the
+   `nethforge` row and choose **Enable**.
+2. Open the **Software center**, find **powerdns**, and click **Install**. It needs NS8 core
    3.18.0 or later. Install it on the node
    that will hold the primary, then again on each node that will hold a secondary.
 
-Or add the repository from a shell on the leader node:
+Or enable the repository from a shell on the leader node:
 
-    api-cli run add-repository --data '{"name":"danb35","url":"https://danb35.github.io/ns8-repomd/","status":true}'
+    api-cli run alter-repository --data '{"name":"nethforge","status":true}'
 
-With the repository added, new releases are offered as updates in the Software center like any
-other app.
+With the repository enabled, new releases are offered as updates in the Software center like any
+other app. NethForge rebuilds its index several times a day, so a release can take some hours to
+appear.
 
-To have [dnshelper](https://github.com/danb35/ns8-dnshelper) adopt the zones, install dnshelper
-0.5.0 or later from NethForge: on the same page, enable the `nethforge` repository, which every
-cluster already has, disabled by default.
+[dnshelper](https://github.com/danb35/ns8-dnshelper), which adopts the zones, is in NethForge too:
+install version 0.5.0 or later.
+
+**If you installed from `danb35.github.io/ns8-repomd`:** powerdns is no longer listed there. Your
+instances keep running and need no reinstall; enable NethForge as above and they are offered updates
+again, because NS8 matches an installed module to a repository by its image
+(`ghcr.io/danb35/powerdns`). Keep the old repository only if you use another module that is still
+published there.
 
 ### From the command line
 
@@ -201,9 +205,8 @@ which includes Renovate's pull requests, or on demand with the `ui_tests` input 
 workflow. On a pull request the images go to the `ci-screenshots` branch and are linked from a comment;
 otherwise they are in the run's artifacts.
 
-Releases: tags are plain semver without a `v`, annotated, on a commit whose checks all passed. To have
-[ns8-repomd](https://github.com/danb35/ns8-repomd) rebuild at once, set the `REPOMD_DISPATCH_TOKEN`
-secret; without it the release appears at the next scheduled build.
+Releases: tags are plain semver without a `v`, annotated, on a commit whose checks all passed.
+NethForge lists a new tag from `ghcr.io/danb35/powerdns` at its next scheduled build.
 
 ## UI translation
 
