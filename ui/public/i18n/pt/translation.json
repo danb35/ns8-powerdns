@@ -66,7 +66,11 @@
         "list-zones": "Listar zonas",
         "get-records": "Obter registos",
         "list-secondaries": "Listar secundárias",
-        "get-external-secondary-key": "Obter a chave"
+        "get-external-secondary-key": "Obter a chave",
+        "add-external-secondary": "Adicionar secundária externa",
+        "update-external-secondary": "Editar secundária externa",
+        "remove-external-secondary": "Remover secundária externa",
+        "remove-secondary": "Remover secundária"
     },
     "error": {
         "error": "Erro",
@@ -267,6 +271,9 @@
         "address_not_on_node": "{value} não é um endereço deste nó.",
         "address_busy": "A porta 53 está em uso em {value}.",
         "registration_failed": "A primária {value} recusou o registo.",
+        "registration_not_sealed": "A primária {value} enviou a chave de transferência sem a cifrar, por isso foi recusada.",
+        "invalid_public_key": "A chave de cifra enviada com o pedido não é válida.",
+        "output_not_sealed": "A chave voltou sem cifra, por isso não é mostrada.",
         "not_a_primary": "Só uma primária pode fazer isto.",
         "primary_standby": "Esta instância está em espera e não aceita alterações.",
         "not_configured": "Configure primeiro esta instância.",

@@ -66,7 +66,11 @@
         "list-zones": "Показати зони",
         "get-records": "Отримати записи",
         "list-secondaries": "Показати вторинні екземпляри",
-        "get-external-secondary-key": "Отримати ключ"
+        "get-external-secondary-key": "Отримати ключ",
+        "add-external-secondary": "Додати зовнішній вторинний сервер",
+        "update-external-secondary": "Редагувати зовнішній вторинний сервер",
+        "remove-external-secondary": "Вилучити зовнішній вторинний сервер",
+        "remove-secondary": "Вилучити вторинний екземпляр"
     },
     "error": {
         "error": "Помилка",
@@ -267,6 +271,9 @@
         "address_not_on_node": "{value} не є адресою цього вузла.",
         "address_busy": "Порт 53 зайнятий на {value}.",
         "registration_failed": "Основний екземпляр {value} відхилив реєстрацію.",
+        "registration_not_sealed": "Основний екземпляр {value} надіслав ключ передавання без шифрування, тому його відхилено.",
+        "invalid_public_key": "Ключ шифрування, надісланий із запитом, недійсний.",
+        "output_not_sealed": "Ключ повернувся без шифрування, тому його не показано.",
         "not_a_primary": "Це може зробити лише основний екземпляр.",
         "primary_standby": "Цей екземпляр у режимі очікування і не приймає змін.",
         "not_configured": "Спершу налаштуйте цей екземпляр.",
