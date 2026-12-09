@@ -87,6 +87,13 @@ class Dispatcher(unittest.TestCase):
         self.assertEqual(seen, [{'id': 'x'}])
         self.assertEqual(sealing.open_sealed(output, private), {'secret': SECRET})
 
+    def test_a_null_request_reaches_the_action(self):
+        seen = []
+        out = io.StringIO()
+        with mock.patch.object(sys, 'stdout', out):
+            actions.run_with(lambda req: seen.append(req) or {'a': 1}, None, emit=True)
+        self.assertEqual((seen, json.loads(out.getvalue())), ([None], {'a': 1}))
+
     def test_a_bad_key_stops_before_the_action(self):
         out = io.StringIO()
         with mock.patch.object(sys, 'stdout', out), mock.patch.object(actions.agent, 'set_status', create=True), \

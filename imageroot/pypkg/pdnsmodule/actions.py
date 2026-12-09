@@ -505,7 +505,8 @@ def run_with(function, request, emit=False):
     actions that return a secret accept one in their input schema."""
     key = None
     try:
-        if 'public_key' in request:
+        # api-cli without --data sends null
+        if isinstance(request, dict) and 'public_key' in request:
             from . import sealing
             # Checked first, so a bad key leaves nothing half done
             key = sealing.load_public_key(request.pop('public_key'))
