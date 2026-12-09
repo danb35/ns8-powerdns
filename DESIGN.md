@@ -580,13 +580,16 @@ AES-256-GCM key, that key wrapped with RSA-OAEP SHA-256. It is the format of ns8
 |---|---|
 | `get-external-secondary-key`, `add-external-secondary`, `update-external-secondary` | the Replication page, with a non-extractable WebCrypto key pair made for each request |
 | `register-secondary` | a secondary, with a key pair made for each registration and kept in memory |
-| `get-provider-config` | dnshelper, once it sends one; until then the API key is in clear |
+| `get-provider-config` | dnshelper after 0.8.2 (danb35/ns8-dnshelper#148), with a key pair made for each call and kept in memory |
 
 - The dispatcher (`actions.run_with`) checks the key before the action runs, so an invalid key
   (`invalid_public_key`) changes nothing. Without a key the output is in clear, so `api-cli` still
   works. The caller checks above still apply: a key does not let another module get a secret.
 - A caller that sent a key refuses output in clear. The secondary fails with
   `registration_not_sealed`; the page shows nothing.
+- dnshelper cannot tell an older powerdns from one that failed to seal: `get-provider-config` had no
+  input schema, so an older primary ignores the key and answers in clear. dnshelper accepts that and
+  logs a warning to update powerdns. An older dnshelper sends no key and gets the API key in clear.
 - An older primary's `register-secondary` refuses the extra property (`additionalProperties: false`)
   with `additional_property_not_allowed`. The secondary then registers again without a key, gets the
   transfer key in clear, as before, and logs a warning. Update the primary to stop that.

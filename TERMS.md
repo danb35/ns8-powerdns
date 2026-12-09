@@ -50,9 +50,10 @@ These files are in the module's state directory:
   page, and the transfer key a secondary in the cluster receives, are encrypted for the page or the
   secondary that asked, so Redis keeps only ciphertext. A secondary registering with a primary
   that is not yet updated gets its key in clear, and the secondary logs a warning. The API key
-  powerdns gives dnshelper passes through Redis in clear until dnshelper asks for it encrypted. A
-  key you type in for an external secondary is part of the task's input, which NS8 masks. Other
-  modules cannot read tasks; cluster administrators can.
+  powerdns gives dnshelper is encrypted the same way for dnshelper releases after 0.8.2; an older
+  dnshelper gets it in clear, so update dnshelper to stop that. A key you type in for an external
+  secondary is part of the task's input, which NS8 masks. Other modules cannot read tasks; cluster
+  administrators can.
 - `peers.json`, on a primary: the secondaries, with their VPN addresses and name server names, and
   the external secondaries, with their names, NOTIFY addresses, allowed source addresses, name
   servers and zones.
