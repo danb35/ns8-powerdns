@@ -130,7 +130,7 @@ For support and maintenance. [DESIGN.md](DESIGN.md) gives the reasons behind eac
 
 ### Services
 
-- `powerdns.service` runs the `pdns-auth-50` container with host networking. The container is
+- `powerdns.service` runs the `pdns-auth-51` container with host networking. The container is
   rootless (it runs as the module's own Unix user), and it can bind port 53 because NS8 sets
   `ip_unprivileged_port_start=23`. Before each start, `render-config` writes `pdns.conf` and
   `init-db` creates or upgrades the database.

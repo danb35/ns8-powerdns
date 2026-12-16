@@ -68,17 +68,18 @@ Node). Then:
 - **DNSSEC.** Online signing is enabled by one API field (`dnssec: true`). Outgoing zone
   transfers carry the signatures, so secondaries serve the signed zone without holding keys.
 
-**Image.** `docker.io/powerdns/pdns-auth-50:5.0.10` (5.0.10 fixes PowerDNS-SA-2026-14). Pin the full tag in `org.nethserver.images`
-so Renovate can track it.
+**Image.** `docker.io/powerdns/pdns-auth-51:5.1.8`. Pin the full tag in `org.nethserver.images`
+so Renovate can track it. The image variable is `PDNS_AUTH_51_IMAGE`, used in `powerdns.service`
+and `init-db`.
 
-5.0 has received critical fixes only since 5.1 came out (June 2026), and reaches end of life
-around March 2027, so the module should move to 5.1. It cannot yet: 5.1.5's API refuses a TXT
-record containing `"`, and silently drops a `\` from one, because a new normalization step strips
-the escaping (PowerDNS/pdns#18159). The fix, PowerDNS/pdns#18176, is in master but not in any 5.1
-release as of 5.1.5. Move once a 5.1 release has it and these pass against it: the live unit tests
-(which include that case), dnshelper's PowerDNS tests (`TestLiveTXTQuotesAndBackslashes`), and an
-upgrade of an installed 5.0 instance. The upgrade notes list no gsqlite3 schema change from 5.0 to
-5.1. The image variable becomes `PDNS_AUTH_51_IMAGE`, used in `powerdns.service` and `init-db`.
+The module ran 5.0 until 5.0.10. 5.0 has received critical fixes only since 5.1 came out (June
+2026), and reaches end of life around March 2027. The move waited on a TXT bug: 5.1.0 to 5.1.7's
+API refuses a TXT record containing `"`, and silently drops a `\` from one, because a new
+normalization step strips the escaping (PowerDNS/pdns#18159). The fix, PowerDNS/pdns#18176, is in
+5.1.8 as the backport #18404, with two related escaping fixes (#18414, #18486). The move must pass
+the live unit tests (which include that case), dnshelper's PowerDNS tests
+(`TestLiveTXTQuotesAndBackslashes`), and an upgrade of an installed 5.0 instance. The upgrade notes
+list no gsqlite3 schema change from 5.0 to 5.1.
 
 **Storage.** The gsqlite3 backend: one database file in the module's state, no database
 container, and catalog zones are supported. PowerDNS also lists LMDB as catalog-capable, but

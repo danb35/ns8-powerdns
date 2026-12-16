@@ -197,8 +197,8 @@ class Replication(unittest.TestCase):
         records = core.get_records(self.p, 'rec.test')
         self.assertIn({'name': '@', 'type': 'TXT', 'ttl': 300, 'data': 'v=spf1 -all'}, records)
         self.assertIn({'name': '@', 'type': 'MX', 'ttl': 300, 'data': '10 mail.rec.test.'}, records)
-        # Quotes and backslashes must survive the API. 5.1.5 refuses the first and drops the
-        # second (PowerDNS/pdns#18159), which is why the module stays on 5.0.
+        # Quotes and backslashes must survive the API. 5.1.0 to 5.1.7 refuse the first and drop
+        # the second (PowerDNS/pdns#18159, fixed in 5.1.8).
         quoted = 'a "quoted" word and a back\\slash'
         core.set_records(self.p, 'rec.test', [{'name': 'q', 'type': 'TXT', 'ttl': 300, 'data': quoted}])
         self.assertEqual([r['data'] for r in core.get_records(self.p, 'rec.test') if r['name'] == 'q'], [quoted])

@@ -205,7 +205,7 @@ held up a restored secondary for over three minutes. It is 5 seconds now.
   escaped quote (`"a \"q\" b"`) is refused with 422, and an escaped backslash is stored and served without
   it (`back\slash` becomes `backslash`). 5.0.8 handles both. This broke a powerdns live test added for the
   case, and dnshelper's `TestLiveTXTQuotesAndBackslashes`; everything else passed on 5.1.5. Upstream:
-  PowerDNS/pdns#18159, fixed in master by #18176, not yet in a 5.1 release. The module stays on 5.0.x
+  PowerDNS/pdns#18159, fixed by #18176 and backported to 5.1.8 (#18404), which the module now uses
   (DESIGN 2).
 - **Testing NOTIFY with a container: pin its address.** PowerDNS sends NOTIFY from one fixed source port,
   so a UDP connection-tracking entry for it never expires while NOTIFYs keep coming. Restarting a
