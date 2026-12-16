@@ -11,6 +11,6 @@ set -e
 
 mkdir -p pdns
 if [[ ! -s pdns/pdns.sqlite3 ]]; then
-    podman run --rm --user=0:0 --volume="${PWD}/pdns:/var/lib/powerdns:Z" --entrypoint=/bin/sh "${PDNS_AUTH_50_IMAGE}" \
+    podman run --rm --user=0:0 --volume="${PWD}/pdns:/var/lib/powerdns:Z" --entrypoint=/bin/sh "${PDNS_AUTH_51_IMAGE}" \
         -c 'sqlite3 /var/lib/powerdns/pdns.sqlite3 < /usr/local/share/doc/pdns/schema.sqlite3.sql'
 fi

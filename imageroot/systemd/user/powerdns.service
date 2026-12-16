@@ -32,7 +32,7 @@ ExecStart=/usr/bin/podman run \
     --user=0:0 \
     --volume=%E/state/pdns:/var/lib/powerdns:Z \
     --volume=%E/state/pdns.conf:/etc/powerdns/pdns.conf:Z,ro \
-    ${PDNS_AUTH_50_IMAGE}
+    ${PDNS_AUTH_51_IMAGE}
 ExecStop=/usr/bin/podman stop --ignore --cidfile %t/powerdns.ctr-id -t 10
 ExecStopPost=/usr/bin/podman rm --ignore -f --cidfile %t/powerdns.ctr-id
 PIDFile=%t/powerdns.pid
