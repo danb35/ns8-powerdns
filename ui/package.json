@@ -42,5 +42,8 @@
     "prettier": "^2.2.1",
     "sass-loader": "^10.1.1"
   },
+  "resolutions": {
+    "selfsigned/node-forge": "^1.5.0"
+  },
   "packageManager": "yarn@4.19.0"
 }
